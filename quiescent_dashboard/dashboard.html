@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiescent usage</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23cce4dc'/><circle cx='50' cy='51' r='19.5' fill='none' stroke='%231a2c4a' stroke-width='9.5'/></svg>">
+<style>
+  /* The app's palette (shared/quiescent-palette.css). --series is its accent,
+     a step stronger in dark mode, where the app's own reads as grey. */
+  :root {
+    color-scheme: light dark;
+    --ground: light-dark(#eef3f2, #0e1424);
+    --surface: light-dark(#ffffff, #162036);
+    --ink: light-dark(#1a2c4a, #dce4f3);
+    --muted: light-dark(#4f5d73, #a1a9b6);
+    --rule: light-dark(#d1d5db, #334058);
+    --grid: light-dark(#e8ebef, #243049);
+    --series: light-dark(#2f5f94, #5c9ce3);
+    --on-cell: light-dark(#1a2c4a, #ffffff);
+    --alert: light-dark(#c10007, #ff6467);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--ground); color: var(--ink);
+    font: 15px/1.5 "Open Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  .page { width: min(1160px, 100% - 32px); margin: 0 auto; padding: 32px 0 48px; }
+  h1, h2, h3, p, ol { margin: 0; }
+  h1 { font-size: 28px; line-height: 1.2; letter-spacing: -.01em; }
+  h2 { font-size: 18px; }
+  .brand { color: var(--series); font-weight: 600; }
+  .muted, .note { color: var(--muted); }
+  .note { font-size: 13px; max-width: 78ch; }
+  header > * + * { margin-top: 6px; }
+  .alert { color: var(--alert); font-weight: 600; }
+  .sample {
+    display: inline-block; padding: 2px 10px; border-radius: 6px;
+    background: var(--ink); color: var(--surface); font-weight: 600;
+  }
+
+  section {
+    margin-top: 24px; padding: 20px; border: 1px solid var(--rule); border-radius: 12px;
+    background: var(--surface);
+  }
+  section > .note { margin-top: 2px; }
+
+  .panels {
+    display: grid; gap: 24px; margin-top: 18px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--panel)), 1fr));
+  }
+  .panel { display: flex; flex-direction: column; min-width: 0; }
+  .panel h3 { font-size: 14px; }
+  .panel .note { flex: 1; font-size: 12.5px; line-height: 1.4; }
+  .latest { margin-top: 8px; font-size: 26px; font-weight: 600; line-height: 1.2; }
+  .latest small { color: var(--muted); font-size: 12.5px; font-weight: 400; }
+  .plot { margin-top: 6px; height: 150px; }
+  .plot svg { display: block; touch-action: pan-y; }
+  .plot text { fill: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+
+  .wide { margin-top: 18px; overflow-x: auto; }
+  table { border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+  th, td { padding: 5px 10px; text-align: right; white-space: nowrap; }
+  th { color: var(--muted); font-weight: 600; }
+  th:first-child, td:first-child { text-align: left; }
+  tbody tr { border-top: 1px solid var(--grid); }
+  .cohorts { border-collapse: separate; border-spacing: 2px; }
+  .cohorts thead th { white-space: normal; }
+  .cohorts th[scope="row"] { color: var(--ink); font-weight: 400; }
+  .cohorts .share {
+    min-width: 50px; border-radius: 4px; color: var(--on-cell); text-align: center;
+    background: color-mix(in oklab, var(--series) calc(var(--share) * 60%), var(--surface));
+  }
+  .cohorts .all th[scope="row"], .cohorts .all td { font-weight: 600; }
+  .cohorts tbody + tbody::before { content: ""; display: block; height: 4px; }
+
+  .sites { margin-top: 18px; padding: 0; list-style: none; }
+  .sites li {
+    display: grid; grid-template-columns: minmax(0, 220px) 1fr; gap: 12px; align-items: center;
+    padding: 3px 0; font-size: 13px;
+  }
+  .sites .name { overflow-wrap: anywhere; }
+  .sites .bar { display: flex; align-items: center; gap: 8px; }
+  .sites .bar::before {
+    content: ""; height: 14px; border-radius: 0 4px 4px 0; background: var(--series);
+    width: calc((100% - 60px) * var(--share)); min-width: 2px;
+  }
+  @media (max-width: 600px) {
+    .cohorts th, .cohorts td { padding: 5px 4px; }
+    .sites li { grid-template-columns: 1fr; gap: 0; }
+  }
+
+  details { margin-top: 18px; }
+  summary { width: fit-content; color: var(--series); font-size: 13px; cursor: pointer; }
+  details .scroll { max-height: 360px; margin-top: 10px; overflow: auto; }
+  details thead th { position: sticky; top: 0; background: var(--surface); }
+
+  #tip {
+    position: fixed; z-index: 1; padding: 6px 10px; border: 1px solid var(--rule); border-radius: 8px;
+    background: var(--surface); box-shadow: 0 4px 16px rgb(0 0 0 / .16);
+    font-size: 12.5px; line-height: 1.4; pointer-events: none;
+  }
+  #tip b { display: block; font-size: 14px; }
+  #tip span { display: block; color: var(--muted); }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <p class="brand">Quiescent</p>
+    <h1>Product usage</h1>
+    <p id="freshness" class="muted" role="status">Loading the figures</p>
+    <p id="sample" hidden><span class="sample">Sample data, not real figures</span></p>
+    <p class="note">Weeks run Monday to Sunday in UTC, and only finished weeks are shown. Team accounts are
+      never counted. When someone closes their account, they leave past weeks too.</p>
+  </header>
+
+  <main id="figures" hidden>
+    <section>
+      <h2>Growth</h2>
+      <div id="growth" class="panels" style="--panel: 280px"></div>
+      <details><summary>Show the numbers</summary><div id="growth-table" class="scroll"></div></details>
+    </section>
+
+    <section>
+      <h2>What people do each week</h2>
+      <p class="note">All five charts share one scale. A week with 1 to 4 active users stays empty, because its
+        figures could describe one person.</p>
+      <div id="activity" class="panels" style="--panel: 185px"></div>
+      <details><summary>Show the numbers</summary><div id="activity-table" class="scroll"></div></details>
+    </section>
+
+    <section>
+      <h2>Product targets</h2>
+      <p class="note">A week appears once everyone in it has had 7 days, and only with at least 5 people behind
+        it.</p>
+      <div id="targets" class="panels" style="--panel: 230px"></div>
+      <details><summary>Show the numbers</summary><div id="targets-table" class="scroll"></div></details>
+    </section>
+
+    <section>
+      <h2>Retention</h2>
+      <p class="note">Of the people who signed up in a week, the share who were active in each week after it.
+        Week 0 is the week they signed up. Groups of fewer than 5 are left out.</p>
+      <div id="retention" class="wide"></div>
+      <details><summary>Show the numbers</summary><div id="retention-table" class="scroll"></div></details>
+    </section>
+
+    <section>
+      <h2>Top sites</h2>
+      <p class="note">Where saved articles come from. Sites that fewer than 5 people saved from are left out, and
+        so are weeks with 1 to 4 active users.</p>
+      <ol id="sites" class="sites"></ol>
+      <details><summary>Show the numbers</summary><div id="sites-table" class="scroll"></div></details>
+    </section>
+  </main>
+</div>
+<div id="tip" hidden></div>
+
+<script>
+const $ = id => document.getElementById(id);
+
+// Site names come from what readers save, so data only ever enters the page as
+// text, never as HTML.
+function h(tag, props, ...children) {
+  const node = Object.assign(document.createElement(tag), props);
+  node.append(...children);
+  return node;
+}
+function svg(tag, attributes, ...children) {
+  const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const name in attributes) node.setAttribute(name, attributes[name]);
+  node.append(...children);
+  return node;
+}
+
+const count = n => n.toLocaleString('en-US');
+const percent = share => Math.round(share * 100) + '%';
+const day = date => new Date(date).toLocaleDateString('en-GB',
+  { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+const NOTHING = 'Nothing to show yet.';
+const sum = (rows, column) => rows.reduce((total, row) => total + row[column], 0);
+
+// ---------------------------------------------------------------------------
+// Tooltip
+// ---------------------------------------------------------------------------
+function showTip(event, value, ...details) {
+  const tip = $('tip');
+  tip.replaceChildren(h('b', {}, value), ...details.map(text => h('span', {}, text)));
+  tip.hidden = false;
+  tip.style.left = Math.min(event.clientX + 14, innerWidth - tip.offsetWidth - 8) + 'px';
+  tip.style.top = Math.max(8, event.clientY - tip.offsetHeight - 10) + 'px';
+}
+const hideTip = () => { $('tip').hidden = true; };
+
+// ---------------------------------------------------------------------------
+// One measure over the weeks
+// ---------------------------------------------------------------------------
+
+// An axis top that divides in two whole numbers.
+function axisTop(highest) {
+  const power = 10 ** Math.floor(Math.log10(Math.max(highest, 2)));
+  return [1, 2, 3, 4, 5, 6, 8, 10].map(m => m * power).find(top => top >= highest && top % 2 === 0);
+}
+
+// `points` holds { week, value, detail } for every week, with value null where
+// there is nothing to show.
+function drawTrend(plot, { points, top, format, goal, label, gutter = 6 }) {
+  const width = plot.clientWidth, height = plot.clientHeight;
+  const left = 38, right = width - gutter, ceiling = 14, floor = height - 20;
+  const x = i => points.length > 1 ? left + (right - left) * i / (points.length - 1) : right;
+  const y = value => floor - (floor - ceiling) * value / top;
+  const chart = svg('svg', { width, height, role: 'img', 'aria-label': label });
+
+  for (const value of [0, top / 2, top]) {
+    chart.append(
+      svg('line', { x1: left, x2: right, y1: y(value), y2: y(value), stroke: 'var(--grid)' }),
+      svg('text', { x: left - 6, y: y(value) + 4, 'text-anchor': 'end' }, format(value)));
+  }
+  chart.append(svg('text', { x: right, y: height - 4, 'text-anchor': 'end' }, day(points.at(-1).week)));
+  if (points.length > 1) chart.append(svg('text', { x: left, y: height - 4 }, day(points[0].week)));
+  if (goal)
+    chart.append(
+      svg('line', { x1: left, x2: right, y1: y(goal), y2: y(goal),
+                    stroke: 'var(--muted)', 'stroke-width': 1.5, 'stroke-dasharray': '6 4' }),
+      svg('text', { x: right + 8, y: y(goal) - 2 }, 'Goal'),
+      svg('text', { x: right + 8, y: y(goal) + 11 }, percent(goal)));
+
+  // A line breaks where a week has no value, and a lone week becomes a dot.
+  const runs = [];
+  points.forEach(({ value }, i) => {
+    if (value == null) return;
+    if (i === 0 || points[i - 1].value == null) runs.push([]);
+    runs.at(-1).push(i);
+  });
+  const dot = i => svg('circle', { cx: x(i), cy: y(points[i].value), r: 4,
+                                   fill: 'var(--series)', stroke: 'var(--surface)', 'stroke-width': 2 });
+  for (const run of runs) {
+    const line = run.map(i => `${x(i)},${y(points[i].value)}`).join('L');
+    chart.append(
+      svg('path', { d: `M${x(run[0])},${floor}L${line}L${x(run.at(-1))},${floor}Z`,
+                    fill: 'var(--series)', 'fill-opacity': .1 }),
+      svg('path', { d: 'M' + line, fill: 'none', stroke: 'var(--series)', 'stroke-width': 2,
+                    'stroke-linejoin': 'round', 'stroke-linecap': 'round' }));
+    if (run.length === 1 || run === runs.at(-1)) chart.append(dot(run.at(-1)));
+  }
+
+  const pointer = svg('g', {});
+  chart.append(pointer);
+  chart.addEventListener('pointermove', event => {
+    const share = (event.clientX - chart.getBoundingClientRect().left - left) / (right - left);
+    const i = Math.max(0, Math.min(points.length - 1, Math.round(share * (points.length - 1))));
+    const { week, value, detail } = points[i];
+    pointer.replaceChildren(
+      svg('line', { x1: x(i), x2: x(i), y1: ceiling, y2: floor, stroke: 'var(--muted)' }),
+      ...(value == null ? [] : [dot(i)]));
+    showTip(event, value == null ? 'Not shown' : format(value), detail, 'Week of ' + day(week));
+  });
+  chart.addEventListener('pointerleave', () => { pointer.replaceChildren(); hideTip(); });
+  plot.replaceChildren(chart);
+}
+
+// Charts are drawn at their real size, so they need drawing again when it changes.
+const trends = new Map();
+const resized = new ResizeObserver(entries => {
+  for (const { target } of entries) if (target.clientWidth) drawTrend(target, trends.get(target));
+});
+
+function trendPanel(title, note, trend) {
+  const heading = [h('h3', {}, title), h('p', { className: 'note' }, note)];
+  const latest = trend.points.findLast(point => point.value != null);
+  if (!latest)
+    return h('div', { className: 'panel' }, ...heading, h('p', { className: 'latest' }, h('small', {}, NOTHING)));
+  const plot = h('div', { className: 'plot' });
+  trends.set(plot, { ...trend, label: title + ' per week' });
+  resized.observe(plot);
+  return h('div', { className: 'panel' }, ...heading,
+    h('p', { className: 'latest' }, trend.format(latest.value), ' ',
+      h('small', {}, 'week of ' + day(latest.week))),
+    plot);
+}
+
+function table(headings, rows) {
+  return h('table', {},
+    h('thead', {}, h('tr', {}, ...headings.map(text => h('th', { scope: 'col' }, text)))),
+    h('tbody', {}, ...rows.map(cells => h('tr', {}, ...cells.map(text => h('td', {}, text))))));
+}
+
+// ---------------------------------------------------------------------------
+// The five sections
+// ---------------------------------------------------------------------------
+const GROWTH = [
+  ['total_users', 'Total users', 'Accounts created by then and still open today.', 'accounts'],
+  ['new_users', 'New users', 'Accounts created in the week.', 'sign-ups'],
+  ['active_users', 'Active users', 'People who saved, opened or highlighted an article.', 'people active'],
+];
+const ACTIVITY = [
+  ['saves', 'Saves', 'Articles added to a library.', 'articles saved'],
+  ['readings_opened', 'Opened', 'Articles someone read in.', 'articles opened'],
+  ['highlights', 'Highlights', 'With or without a note.', 'highlights'],
+  ['notes', 'Notes', 'Highlights that carry one.', 'notes'],
+  ['readings_finished', 'Finished', 'Read to the end, or opened and marked so.', 'articles finished'],
+];
+const TARGETS = [
+  ['activated', 'Activated', 'New users who saved 3 or more articles in their first 7 days.', 'new users'],
+  ['opened', 'Opened', 'Saved articles that were opened within 7 days. The PRD sets no goal.', 'saves'],
+  ['annotated', 'Annotated', 'Opened articles that got a highlight or note within 7 days.', 'articles'],
+  ['reopened', 'Reopened', 'Readers who came back to an article on a later day, within 7 days.', 'readers'],
+];
+
+function drawTotals(weeks, measures, box, sharedTop) {
+  $(box).append(...measures.map(([column, title, note, unit]) => {
+    const points = weeks.map(row => ({
+      week: row.week, value: row[column], detail: row[column] == null ? 'Fewer than 5 active users' : unit }));
+    const top = sharedTop ?? axisTop(Math.max(...weeks.map(row => row[column])));
+    return trendPanel(title, note, { points, top, format: count });
+  }));
+  $(box + '-table').append(table(['Week of', ...measures.map(([, title]) => title)],
+    weeks.toReversed().map(row => [day(row.week),
+      ...measures.map(([column]) => row[column] == null ? 'not shown' : count(row[column]))])));
+}
+
+function drawTargets(rows, weeks) {
+  // The newest finished week is never in there yet: its people have not all had 7 days.
+  const settled = weeks.slice(0, -1).map(row => row.week);
+  $('targets').append(...TARGETS.map(([target, title, note, unit]) => {
+    const byWeek = new Map(rows.filter(row => row.target === target).map(row => [row.week, row]));
+    const points = settled.map(week => {
+      const row = byWeek.get(week);
+      return row
+        ? { week, value: row.met / row.counted, detail: `${count(row.met)} of ${count(row.counted)} ${unit}` }
+        : { week, value: null, detail: 'Fewer than 5 people' };
+    });
+    const goal = rows.find(row => row.target === target)?.goal;
+    return trendPanel(title, note, { points, top: 1, format: percent, goal, gutter: 36 });
+  }));
+  $('targets-table').append(table(['Week of', 'Target', 'Counted', 'Met', 'Share', 'Goal'],
+    rows.toReversed().map(row => [day(row.week), TARGETS.find(([target]) => target === row.target)[1],
+      count(row.counted), count(row.met), percent(row.met / row.counted), row.goal ? percent(row.goal) : 'none'])));
+}
+
+function drawRetention(rows) {
+  if (!rows.length) return $('retention').append(h('p', { className: 'note' }, NOTHING));
+  const signupWeeks = [...new Set(rows.map(row => row.signup_week))].toReversed().slice(0, 12);
+  const ages = [...Array(Math.min(12, 1 + Math.max(...rows.map(row => row.weeks_since_signup)))).keys()];
+
+  // `group` is the rows of one sign-up week, or of all of them together.
+  const line = (name, group) => h('tr', {},
+    h('th', { scope: 'row' }, name),
+    h('td', {}, count(sum(group.filter(row => row.weeks_since_signup === 0), 'users'))),
+    ...ages.map(age => {
+      const same = group.filter(row => row.weeks_since_signup === age);
+      if (!same.length) return h('td', {});
+      const active = sum(same, 'active_users'), users = sum(same, 'users');
+      const cell = h('td', { className: 'share' }, percent(active / users));
+      cell.style.setProperty('--share', active / users);
+      cell.onpointermove = event => showTip(event, percent(active / users),
+        `${count(active)} of ${count(users)} people active`, `${name}, week ${age}`);
+      cell.onpointerleave = hideTip;
+      return cell;
+    }));
+  $('retention').append(h('table', { className: 'cohorts' },
+    h('thead', {},
+      h('tr', {}, h('th', { scope: 'col' }, 'Sign-up week'), h('th', { scope: 'col' }, 'New users'),
+        ...ages.map(age => h('th', { scope: 'col', style: 'text-align: center' }, 'Week ' + age)))),
+    h('tbody', { className: 'all' }, line('All groups', rows)),
+    h('tbody', {}, ...signupWeeks.map(week => line(day(week), rows.filter(row => row.signup_week === week))))));
+  $('retention-table').append(table(['Sign-up week', 'Weeks since', 'New users', 'Active', 'Share'],
+    rows.toReversed().map(row => [day(row.signup_week), count(row.weeks_since_signup), count(row.users),
+      count(row.active_users), percent(row.active_users / row.users)])));
+}
+
+function drawSites(sites) {
+  if (!sites.length) return $('sites').append(h('li', { className: 'note' }, NOTHING));
+  $('sites').append(...sites.slice(0, 15).map(({ domain, saves, users }) => {
+    const bar = h('span', { className: 'bar' }, count(saves));
+    bar.style.setProperty('--share', saves / sites[0].saves);
+    const item = h('li', {}, h('span', { className: 'name' }, domain), bar);
+    item.onpointermove = event => showTip(event, count(saves) + ' saves', `by ${count(users)} people`, domain);
+    item.onpointerleave = hideTip;
+    return item;
+  }));
+  $('sites-table').append(table(['Site', 'Saves', 'People'],
+    sites.map(({ domain, saves, users }) => [domain, count(saves), count(users)])));
+}
+
+function drawFreshness(asOf, isSample) {
+  const hours = Math.floor((Date.now() - new Date(asOf)) / 36e5), days = Math.floor(hours / 24);
+  const age = hours < 1 ? 'less than an hour ago' : days < 2 ? `${hours} h ago` : `${days} days ago`;
+  const time = new Date(asOf).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' });
+  $('freshness').textContent = `Data as of ${time}, ${age}`;
+  if (days >= 2 && !isSample) {
+    $('freshness').className = 'alert';
+    $('freshness').textContent += '. The daily job has stopped: see Actions in quiescent-data-pipelines.';
+  }
+}
+
+async function start() {
+  const answer = await fetch('/api/metrics');
+  const figures = await answer.json();
+  if (!answer.ok) throw new Error(figures.detail);
+
+  drawFreshness(figures.data_as_of, figures.is_sample);
+  $('sample').hidden = !figures.is_sample;
+  const weeks = figures.weekly_totals;
+  if (!weeks.length) {
+    $('freshness').textContent += '. A week appears here once it has finished.';
+    return;
+  }
+  $('figures').hidden = false;
+  drawTotals(weeks, GROWTH, 'growth');
+  drawTotals(weeks, ACTIVITY, 'activity',
+    axisTop(Math.max(...weeks.flatMap(row => ACTIVITY.map(([column]) => row[column])))));
+  drawTargets(figures.weekly_targets, weeks);
+  drawRetention(figures.retention);
+  drawSites(figures.domains);
+  for (const numbers of document.querySelectorAll('details')) numbers.hidden = !numbers.querySelector('td');
+}
+
+start().catch(error => {
+  $('freshness').className = 'alert';
+  $('freshness').textContent = 'The figures did not load. ' + error.message;
+});
+</script>
+</body>
+</html>
