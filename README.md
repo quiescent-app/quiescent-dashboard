@@ -3,6 +3,9 @@
 Shows how Quiescent grows and how people use it: users, weekly activity, the PRD's targets, retention, and
 the sites articles come from. It runs on your own machine and opens in the browser.
 
+**New here?** Start with [getting started](docs/getting-started.md), or see
+[how the three data repos fit together](https://github.com/quiescent-app/quiescent-dbt/blob/main/docs/how-the-repos-fit-together.md).
+
 ## Open it
 
 You need [uv](https://docs.astral.sh/uv/getting-started/installation/) and `make`.
