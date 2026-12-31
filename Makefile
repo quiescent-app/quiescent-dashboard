@@ -1,9 +1,10 @@
 # Shows the weekly totals that quiescent-dbt publishes.
 
-.PHONY: help setup hooks demo dashboard test lint format
+.PHONY: help setup hooks demo page dashboard test lint format
 
 help:
 	@echo 'make demo        open the dashboard on made-up figures'
+	@echo 'make page        write the same page to dashboard-demo.html, which needs no server'
 	@echo 'make dashboard   open it on the real ones (needs .env)'
 	@echo 'make setup       install dependencies, lint and test groups included'
 	@echo 'make hooks       install the pre-commit hook (black on commit)'
@@ -13,6 +14,9 @@ help:
 
 demo:
 	QUIESCENT_METRICS=sample/metrics.json uv run python -m quiescent_dashboard.app $(ARGS)
+
+page:
+	uv run python -m quiescent_dashboard.demo_page
 
 dashboard:
 	uv run $(if $(wildcard .env),--env-file .env) python -m quiescent_dashboard.app $(ARGS)

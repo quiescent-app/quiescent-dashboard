@@ -18,6 +18,11 @@ You need [uv](https://docs.astral.sh/uv/getting-started/installation/) and `make
 
 Reload the page to get the newest figures. They change each time the daily job runs.
 
+Also on made-up figures:
+
+- `make page` writes the page to `dashboard-demo.html`, one file that opens without a server. Every run of
+  [ci](https://github.com/quiescent-app/quiescent-dashboard/actions/workflows/ci.yml) has it under Artifacts.
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/dashboard-dark.png">
   <img src="docs/dashboard-light.png" alt="The dashboard on made-up figures">
