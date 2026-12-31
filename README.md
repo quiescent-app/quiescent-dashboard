@@ -18,6 +18,12 @@ You need [uv](https://docs.astral.sh/uv/getting-started/installation/) and `make
 
 Reload the page to get the newest figures. They change each time the daily job runs.
 
+Also on made-up figures:
+
+- `make demo SAMPLE=first-weeks` shows the first weeks after launch, when many charts are still empty.
+- `make page` writes the page to `dashboard-demo.html`, one file that opens without a server. GitHub makes it
+  for every run of the checks: [how to open it](docs/getting-started.md#open-the-dashboard).
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/dashboard-dark.png">
   <img src="docs/dashboard-light.png" alt="The dashboard on made-up figures">
@@ -49,5 +55,7 @@ Reload the page to get the newest figures. They change each time the daily job r
 
 To show a new figure, add it to quiescent-dbt first. Then run `make build` there, copy its
 `data/metrics.json` over `sample/metrics.json`, draw it here, and take the two pictures in `docs/` again.
+Make `sample/first-weeks.json` the same way, with `WEEKS = 3` and `signups = [1, 2, 4]` in quiescent-dbt's
+`scripts/sample_data.py`. Then undo that change.
 
 `make test` and `make lint` run on every pull request.
