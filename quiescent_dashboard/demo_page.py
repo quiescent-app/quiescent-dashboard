@@ -6,6 +6,8 @@ It opens from disk, without a server. The figures are always those in sample/,
 whatever $QUIESCENT_METRICS says, because everybody can download the result.
 """
 
+import json
+import sys
 from pathlib import Path
 
 PAGE = Path(__file__).with_name("dashboard.html")
@@ -22,8 +24,15 @@ def with_figures(figures: str) -> str:
 
 
 def main() -> None:
+    figures = SAMPLE.read_text()
+    # In quiescent-dbt, made-up and real figures land in the same data/metrics.json.
+    if not json.loads(figures).get("is_sample"):
+        sys.exit(
+            f"{SAMPLE} does not say it is a sample, so it may hold real figures."
+            " Run `make build` in quiescent-dbt without QUIESCENT_RAW and copy it again."
+        )
     file = Path("dashboard-demo.html")
-    file.write_text(with_figures(SAMPLE.read_text()))
+    file.write_text(with_figures(figures))
     print(f"Wrote {file}. Open it in a browser.")
 
 
