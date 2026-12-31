@@ -2,8 +2,11 @@
 
 .PHONY: help setup hooks demo page dashboard test lint format
 
+SAMPLE := metrics
+
 help:
 	@echo 'make demo        open the dashboard on made-up figures'
+	@echo 'make demo SAMPLE=first-weeks   the same, as it looks in the first weeks after launch'
 	@echo 'make page        write the same page to dashboard-demo.html, which needs no server'
 	@echo 'make dashboard   open it on the real ones (needs .env)'
 	@echo 'make setup       install dependencies, lint and test groups included'
@@ -13,7 +16,7 @@ help:
 	@echo 'make format      black in place'
 
 demo:
-	QUIESCENT_METRICS=sample/metrics.json uv run python -m quiescent_dashboard.app $(ARGS)
+	QUIESCENT_METRICS=sample/$(SAMPLE).json uv run python -m quiescent_dashboard.app $(ARGS)
 
 page:
 	uv run python -m quiescent_dashboard.demo_page

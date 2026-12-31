@@ -87,6 +87,6 @@ def test_start_without_a_source_says_what_to_do(monkeypatch, capsys):
     assert ".env" in str(stop.value) and "make demo" in str(stop.value)
 
 
-def test_sample_says_it_is_one():
-    sample = json.loads(SAMPLE.read_text())
-    assert sample["is_sample"] is True
+def test_every_sample_says_it_is_one():
+    for file in SAMPLE.parent.glob("*.json"):
+        assert json.loads(file.read_text())["is_sample"] is True, file.name
