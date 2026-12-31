@@ -5,20 +5,23 @@ For your first day in this repo. You need no credentials: everything here runs o
 **Which part is yours?**
 
 - [Product manager](#product-manager): read the dashboard, then change a word in this guide. No terminal.
-- [Designer](#designer): see every version of the page and find its styles. No terminal.
+- [Designer](#designer): see the light, dark and narrow versions of the page, and find its styles. No terminal.
 - [Developer](#developer): run the page, read the code and change it.
+
+Each part ends with a card to pick from our [board](https://github.com/orgs/quiescent-app/projects/3), which only
+team members can open.
 
 First time in the data repos? Read
 [how the three fit together](https://github.com/quiescent-app/quiescent-dbt/blob/main/docs/how-the-repos-fit-together.md).
 
 ## Product manager
 
-You need a browser and a GitHub account.
+You need a browser and a GitHub account that is in our organization.
 
 ### Open the dashboard
 
 1. Sign in to GitHub. Without that, you cannot open the file in step 3.
-2. Open the [runs of `ci` on `main`](https://github.com/quiescent-app/quiescent-dashboard/actions/workflows/ci.yml?query=branch%3Amain)
+2. Open the [runs of `ci` on `main`](https://github.com/quiescent-app/quiescent-dashboard/actions/workflows/ci.yml?query=branch%3Amain+event%3Apush)
    and click the newest one, at the top.
 3. Scroll down to **Artifacts** and click `dashboard-demo.html`. The dashboard opens. It says "Sample data, not
    real figures" at the top.
@@ -32,11 +35,11 @@ the file.
 ### Answer three questions
 
 Point at a chart or a cell to see the numbers behind it. Then check your answer under **Show the numbers**, in the
-same box.
+same box. The tables there are long, so scroll inside them.
 
 | Question | Check it here |
 | --- | --- |
-| Product targets: which goals did we reach in the newest week? | The first line of each target. Is **Share** as high as **Goal**, or higher? |
+| Product targets: which goals did we reach in the newest week? | The table lists one target after the other. In the first line of each target, is **Share** as high as **Goal**, or higher? |
 | Product targets: how many of the articles saved in that week were opened within 7 days? | The first line of **Opened**. **Met** counts them, out of **Counted** |
 | Retention: how many people of the bottom row were active in the last week shown? | The first line with their sign-up week. **Active** counts them, out of **New users** |
 
@@ -52,16 +55,15 @@ different things in the two? Then [open an issue](https://github.com/quiescent-a
 2. Click **Commit changes...** and choose **Create a new branch for this commit and start a pull request**. Never
    commit to `main`.
 3. Name the branch `docs/yourname/short-description` and click **Propose changes**.
-4. Give the pull request the title `docs/yourname: short description` and fill in the template. Delete `Closes #`,
-   because there is no issue. Click **Create pull request**.
+4. Give the pull request the title `docs/yourname: short description` and fill in the template. A one-word
+   change needs no issue, so delete `Closes #`. Click **Create pull request**.
 5. The checks run by themselves. Once they are green, tick "The repo's checks pass" and ask a teammate for a
    review.
 
 ### Next
 
-Pick a card from the tab [Free: PMs](https://github.com/orgs/quiescent-app/projects/3/views/4) of our board, which
-only team members can open. Assign yourself and read
-[how we work](https://github.com/quiescent-app/.github/blob/main/CONTRIBUTING.md).
+Pick a card from the board tab [Free: PMs](https://github.com/orgs/quiescent-app/projects/3/views/4). Assign
+yourself and read [how we work](https://github.com/quiescent-app/.github/blob/main/CONTRIBUTING.md).
 
 ## Designer
 
@@ -75,11 +77,11 @@ only team members can open. Assign yourself and read
    | A narrow window | `device` | **Toggle device toolbar** |
    | A picture of the whole page | `full size` | **Capture full size screenshot** |
 
-3. Find the styles. They are all in [`dashboard.html`](../quiescent_dashboard/dashboard.html), under `<style>`.
-   The colours come first, under `:root`: each has a light value and then a dark one.
-4. Pick a card from the tab [Free: designers](https://github.com/orgs/quiescent-app/projects/3/views/3) of our
-   board, which only team members can open. Assign yourself. Your design can be a picture in the issue, and a
-   developer can build it.
+3. Find the styles. They are in [`dashboard.html`](../quiescent_dashboard/dashboard.html), under `<style>`.
+   The colours come first, under `:root`: each has a light value and then a dark one. The lines and dots of the
+   charts are set further down, in `drawTrend`.
+4. Pick a card from the board tab [Free: designers](https://github.com/orgs/quiescent-app/projects/3/views/3).
+   Assign yourself. Your design can be a picture in the issue, and a developer can build it.
 
 Is your card about the first weeks, when many charts are empty? Ask a developer for a picture of
 `make demo SAMPLE=first-weeks`.
@@ -113,8 +115,7 @@ Your browser opens the dashboard. It says "Sample data, not real figures" at the
 terminal to stop it.
 
 Point at a chart to see its numbers, and look up any word you do not know in the
-[glossary](https://github.com/quiescent-app/quiescent-dbt/blob/main/GLOSSARY.md). `make demo SAMPLE=first-weeks`
-shows the page in its first weeks, when many charts are empty.
+[glossary](https://github.com/quiescent-app/quiescent-dbt/blob/main/GLOSSARY.md).
 
 ### Read these, in this order
 
@@ -147,8 +148,7 @@ Both are practice, so there is nothing to commit.
 
 ### Next
 
-Pick a card from the tab [Free: developers](https://github.com/orgs/quiescent-app/projects/3/views/2) of our board,
-which only team members can open. Assign yourself and read
-[how we work](https://github.com/quiescent-app/.github/blob/main/CONTRIBUTING.md). A change people can see
-needs before and after screenshots, taken with `make demo` and never on real figures. Run `make lint` and
+Pick a card from the board tab [Free: developers](https://github.com/orgs/quiescent-app/projects/3/views/2). Assign
+yourself and read [how we work](https://github.com/quiescent-app/.github/blob/main/CONTRIBUTING.md). A change people
+can see needs before and after screenshots, taken with `make demo` and never on real figures. Run `make lint` and
 `make test` before you open a pull request.
