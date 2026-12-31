@@ -7,7 +7,7 @@ SAMPLE := metrics
 help:
 	@echo 'make demo        open the dashboard on made-up figures'
 	@echo 'make demo SAMPLE=first-weeks   the same, as it looks in the first weeks after launch'
-	@echo 'make page        write the same page to dashboard-demo.html, which needs no server'
+	@echo 'make page        put the page and the made-up figures in one file, dashboard-demo.html'
 	@echo 'make dashboard   open it on the real ones (needs .env)'
 	@echo 'make setup       install dependencies, lint and test groups included'
 	@echo 'make hooks       install the pre-commit hook (black on commit)'

@@ -20,9 +20,9 @@ Reload the page to get the newest figures. They change each time the daily job r
 
 Also on made-up figures:
 
-- `make demo SAMPLE=first-weeks` shows the first weeks after launch, when most charts are still empty.
-- `make page` writes the page to `dashboard-demo.html`, one file that opens without a server. Every run of
-  [ci](https://github.com/quiescent-app/quiescent-dashboard/actions/workflows/ci.yml) has it under Artifacts.
+- `make demo SAMPLE=first-weeks` shows the first weeks after launch, when many charts are still empty.
+- `make page` writes the page to `dashboard-demo.html`, one file that opens without a server. GitHub makes it
+  for every run of the checks: [how to open it](docs/getting-started.md#open-the-dashboard).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/dashboard-dark.png">
